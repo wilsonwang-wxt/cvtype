@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CV typesetter — Word to LaTeX</title>
+  <meta name="description" content="Turn a Word CV or pasted text into polished, copy-ready LaTeX.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Serif+Display&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="customise.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs" type="module"></script>
+  <script defer src="script.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#">CV<span>type</span></a>
+    <div class="privacy"><span></span>Your file stays in this browser</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <p class="eyebrow">Word in. Beautiful typesetting out.</p>
+      <h1>Give your CV the<br><em>LaTeX treatment.</em></h1>
+      <p class="intro">Drop in a Word document or paste your CV. We’ll turn it into clean, well-spaced LaTeX you can use in Overleaf, TeXstudio, or any LaTeX editor.</p>
+    </section>
+
+    <section class="workspace" aria-label="CV converter">
+      <div class="steps" aria-label="Progress">
+        <div class="step active" data-step="1"><b>1</b><span>Add your CV</span></div>
+        <div class="line"></div>
+        <div class="step" data-step="2"><b>2</b><span>Check the text</span></div>
+        <div class="line"></div>
+        <div class="step" data-step="3"><b>3</b><span>Copy LaTeX</span></div>
+      </div>
+
+      <div class="panel input-panel" id="inputPanel">
+        <div class="panel-heading">
+          <div><span class="kicker">Step 01</span><h2>Start with your CV</h2></div>
+          <p>Word and PDF supported</p>
+        </div>
+
+        <label class="drop-zone" id="dropZone" for="fileInput">
+          <input id="fileInput" type="file" accept=".docx,.pdf,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
+          <span class="upload-icon" aria-hidden="true">↥</span>
+          <strong>Drop your CV here</strong>
+          <span id="fileTypesHelp">or <u>choose a .docx or .pdf file</u> from your computer</span>
+        </label>
+        <div class="divider"><span>or paste the text</span></div>
+        <textarea id="pasteInput" placeholder="Paste your CV text here…" aria-label="CV text"></textarea>
+        <div class="action-row">
+          <p id="inputStatus" class="status" role="status"></p>
+          <button id="useTextBtn" class="primary" type="button">Create my LaTeX <span>→</span></button>
+        </div>
+      </div>
+
+      <div class="panel editor-panel hidden" id="editorPanel">
+        <div class="panel-heading">
+          <div><span class="kicker">Step 02</span><h2>Check the extracted text</h2></div>
+          <button class="text-button" id="startOverBtn" type="button">Start over</button>
+        </div>
+        <p class="hint">Formatting from Word is preserved where possible. Keep section names on their own lines; <strong>bold text</strong> appears between **marks** so you can still edit it.</p>
+        <textarea id="extractedText" aria-label="Extracted CV text"></textarea>
+        <div class="customise-title"><span class="kicker">A few finishing touches</span><h3>Choose the overall look</h3></div>
+        <div class="options">
+          <label>Document style
+            <select id="styleSelect">
+              <option value="classic">Classic — elegant serif</option>
+              <option value="modern">Modern — clean sans serif</option>
+            </select>
+          </label>
+          <label>Length
+            <select id="pageTargetSelect"><option value="onepage" selected>Keep it to one page — recommended</option><option value="natural">Allow more pages</option></select>
+          </label>
+          <label>Paper size
+            <select id="paperSelect"><option value="a4paper">A4</option><option value="letterpaper">US Letter</option></select>
+          </label>
+        </div>
+        <div class="photo-option">
+          <div><span class="option-label">Profile picture <small>optional</small></span><p>Add a JPG or PNG. Keep it beside your <code>cv.tex</code> file.</p></div>
+          <label class="photo-picker" for="photoInput"><input id="photoInput" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg"><span id="photoLabel">Choose photo</span></label>
+          <label class="photo-position">Position<select id="photoPositionSelect"><option value="left">Top left</option><option value="right">Top right</option></select></label>
+        </div>
+        <div id="photoPreviewRow" class="photo-preview-row hidden"><img id="photoPreview" alt="Selected profile preview"><span id="photoName"></span><button id="removePhotoBtn" class="text-button" type="button">Remove</button></div>
+        <div class="action-row end"><button id="generateBtn" class="primary" type="button">Generate LaTeX <span>→</span></button></div>
+      </div>
+
+      <div class="panel output-panel hidden" id="outputPanel">
+        <div class="panel-heading">
+          <div><span class="kicker">Step 03</span><h2>Your LaTeX is ready</h2></div>
+          <button class="text-button" id="backBtn" type="button">Edit text</button>
+        </div>
+        <div class="success-note"><b>✓</b><span><strong>Ready to compile</strong>Paste this into a new <code>.tex</code> file in Overleaf or your preferred LaTeX editor.</span></div>
+        <div class="code-wrap">
+          <div class="code-toolbar"><span>main.tex</span><button id="copyBtn" type="button">Copy code</button></div>
+          <textarea id="latexOutput" spellcheck="false" aria-label="Generated LaTeX code"></textarea>
+        </div>
+        <div class="action-row output-actions">
+          <p class="status" id="outputStatus" role="status"></p>
+          <button id="downloadPhotoBtn" class="secondary hidden" type="button">Download photo</button>
+          <button id="downloadBtn" class="secondary" type="button">Download .tex</button>
+          <button id="copyMainBtn" class="primary" type="button">Copy LaTeX <span>⧉</span></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="how-it-works">
+      <span class="kicker">Designed for real CVs</span>
+      <h2>Good typography, minus the wrestling match.</h2>
+      <div class="features">
+        <article><b>01</b><h3>Private by design</h3><p>Your document is read locally. Nothing is sent to us or stored.</p></article>
+        <article><b>02</b><h3>LaTeX-safe</h3><p>Special characters are escaped automatically so your file compiles cleanly.</p></article>
+        <article><b>03</b><h3>Easy to refine</h3><p>The generated code is readable and ready for you to customise.</p></article>
+      </div>
+    </section>
+  </main>
+  <footer><span>CVtype</span><p>A small tool for sharper first impressions.</p></footer>
+</body>
+</html>
